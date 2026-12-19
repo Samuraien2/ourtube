@@ -3,3 +3,5 @@
 /.vscode
 /.vs
 /.cache
+/autoenv
+/out

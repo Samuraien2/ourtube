@@ -9,8 +9,7 @@
 #include <QStandardPaths>
 #include <QTextEdit>
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
     QWidget window;
@@ -25,9 +24,10 @@ int main(int argc, char *argv[])
     QComboBox *comboBox = new QComboBox();
     comboBox->addItem("mp3");
     comboBox->addItem("mp4");
-    comboBox->addItem("webm");
     comboBox->addItem("aac");
     comboBox->addItem("mkv");
+    comboBox->addItem("best");
+    comboBox->addItem("bestaudio");
 
     layout->addWidget(comboBox);
 
@@ -80,22 +80,6 @@ int main(int argc, char *argv[])
         QString format = comboBox->currentText();
         QString outputFolder = folderPath->text();
 
-#if _WIN32
-        QString ytDlpPath = QCoreApplication::applicationDirPath() + "/bin/yt-dlp.exe";
-#else
-        QString ytDlpPath = "yt-dlp";
-#endif
-
-        QStringList args;
-        args << url << "-o" << (outputFolder + "/%(title)s.%(ext)s");
-#if _WIN32
-        args << "--ffmpeg-location" << (QCoreApplication::applicationDirPath() + "/bin");
-#endif
-
-        if (format != "webm") {
-            args << "-t" << format;
-        }
-
         QObject::connect(process, &QProcess::readyReadStandardOutput, [=]() {
             QByteArray data = process->readAllStandardOutput();
             QTextCursor cursor = textEdit->textCursor();
@@ -112,7 +96,16 @@ int main(int argc, char *argv[])
             textEdit->setTextCursor(cursor);
         });
 
-        process->start(ytDlpPath, args);
+        QStringList args;
+        args << url << "-o" << (outputFolder + "/%(title)s.%(ext)s");
+
+        if (format == "bestaudio") {
+            args << "-f" << format;
+        } else if (format != "best") {
+            args << "-t" << format;
+        }
+
+        process->start("yt-dlp", args);
     });
 
     return app.exec();
